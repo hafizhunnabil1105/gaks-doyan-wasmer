@@ -12,6 +12,7 @@ $_nav = [
   ['menu.php', 'Menu', $_hal === 'menu'],
   ['promo.php', 'Promo', $_hal === 'promo'],
   ['halaman.php?p=carapesan', 'Cara Pesan', $_p === 'carapesan'],
+  ['blog.php', 'Blog', $_hal === 'blog'],
   ['halaman.php?p=tentang', 'Tentang', $_p === 'tentang'],
   ['halaman.php?p=kontak', 'Kontak', $_p === 'kontak'],
 ];
@@ -25,6 +26,7 @@ $_nav = [
 <link rel="stylesheet" href="<?= aset('assets/css/style.css') ?>">
 <link rel="stylesheet" href="<?= aset('assets/css/final.css') ?>">
 <link rel="stylesheet" href="<?= aset('assets/css/ringkas.css') ?>">
+<link rel="stylesheet" href="<?= aset('assets/css/fitur.css') ?>">
 </head>
 <body class="gd">
 <input type="checkbox" id="gd-menu" class="gd-cek">

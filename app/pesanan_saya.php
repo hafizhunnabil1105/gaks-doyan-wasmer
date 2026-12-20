@@ -1,6 +1,7 @@
 <?php
 include 'config/koneksi.php';
 include 'includes/auth.php';
+include_once 'includes/skema.php';
 wajib_login();
 
 $uid = (int)$_SESSION['user']['id'];
@@ -15,21 +16,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'batal')
         $o = mysqli_fetch_assoc(mysqli_stmt_get_result($s));
 
         if ($o && $o['status'] === 'Baru') {
-            $u = mysqli_prepare($koneksi, "UPDATE pesanan SET status = 'Dibatalkan' WHERE id = ?");
+            $kd = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT kode FROM pesanan WHERE id = " . (int)$oid))['kode'] ?? '';
+            $u = mysqli_prepare($koneksi, "UPDATE pesanan SET status = 'Batal', alasan_batal = 'Dibatalkan oleh pelanggan' WHERE id = ?");
             mysqli_stmt_bind_param($u, "i", $oid);
             mysqli_stmt_execute($u);
-
-            $s = mysqli_prepare($koneksi, "SELECT produk_id, qty FROM pesanan_detail WHERE pesanan_id = ?");
-            mysqli_stmt_bind_param($s, "i", $oid);
-            mysqli_stmt_execute($s);
-            $rows = mysqli_fetch_all(mysqli_stmt_get_result($s), MYSQLI_ASSOC);
-            foreach ($rows as $r) {
-                if ($r['produk_id']) {
-                    $k = mysqli_prepare($koneksi, "UPDATE produk SET stok = stok + ? WHERE id = ?");
-                    mysqli_stmt_bind_param($k, "ii", $r['qty'], $r['produk_id']);
-                    mysqli_stmt_execute($k);
-                }
-            }
+            // stok otomatis kembali + tercatat di mutasi stok (poin yang dipakai otomatis kembali ke saldo)
+            kembalikan_stok_pesanan($koneksi, $oid, $kd);
             $_SESSION['flash'] = ['tipe' => 'ok', 'pesan' => 'Pesanan berhasil dibatalkan.'];
         } else {
             $_SESSION['flash'] = ['tipe' => 'err', 'pesan' => 'Pesanan ini sudah diproses dan tidak bisa dibatalkan.'];
@@ -55,6 +47,7 @@ include 'includes/header.php';
 ?>
 <section class="wadah halaman">
   <h2 class="judul">Pesanan Saya</h2>
+  <?= menu_akun('pesanan_saya.php') ?>
 
   <?php if ($flash): ?><div class="info <?= $flash['tipe'] ?>"><?= e($flash['pesan']) ?></div><?php endif; ?>
 
@@ -91,7 +84,12 @@ include 'includes/header.php';
       <?php endforeach; ?>
 
       <div class="p-bawah">
-        <div>Total: <b style="color:var(--biru)"><?= rupiah($o['total']) ?></b></div>
+        <div>Total: <b style="color:var(--biru)"><?= rupiah($o['total']) ?></b>
+          <?php if ((int)$o['diskon_poin'] > 0): ?><small class="k-kecil"> (hemat <?= rupiah($o['diskon_poin']) ?> dari poin)</small><?php endif; ?>
+          <br><small class="k-kecil">Pembayaran: <?= e($o['status_bayar']) ?></small></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <?php if ($o['status_bayar'] !== 'Lunas' && $o['status'] !== 'Batal' && stripos($o['metode_bayar'], 'cod') === false): ?><a class="btn-biru" href="bayar.php?kode=<?= urlencode($o['kode']) ?>">Bayar</a><?php endif; ?>
+        <?php if ($o['status'] === 'Selesai'): ?><a class="btn-batal" style="text-decoration:none" href="retur.php?pesanan=<?= (int)$o['id'] ?>">Ajukan retur</a><?php endif; ?></div>
         <?php if ($o['status'] === 'Baru'): ?>
           <form method="POST" onsubmit="return confirm('Batalkan pesanan ini?')">
             <input type="hidden" name="aksi" value="batal">

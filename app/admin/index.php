@@ -2,6 +2,7 @@
 require_once '../config/koneksi.php';
 require_once '../includes/auth.php';
 require_once '../includes/grafik.php';
+require_once '../includes/skema.php';
 wajib_admin();
 $judul = 'Dashboard';
 
@@ -50,6 +51,8 @@ $terbaru = [];
 $urut = $c['tgl'] ? "`{$c['tgl']}` DESC" : 'id DESC';
 if ($r = tanya($koneksi, "SELECT * FROM pesanan ORDER BY $urut LIMIT 3")) while ($b = $r->fetch_assoc()) $terbaru[] = $b;
 
+sinkron_kas($koneksi);
+$tipis = stok_menipis($koneksi);
 include '../includes/admin_header.php';
 ?>
 <style>
@@ -61,7 +64,10 @@ include '../includes/admin_header.php';
 .ad-dua{gap:14px;margin-bottom:14px}
 .ad-tabel th,.ad-tabel td{padding:7px 10px}
 .sr-baris{margin:7px 0}
+.ad-alert{background:#fdecea;border:1px solid #f3b9b2;color:#a8291a;border-radius:10px;padding:7px 14px;margin-bottom:10px;font-size:13px}
+.ad-alert a{color:#a8291a;font-weight:700}
 </style>
+<?php if ($tipis): ?><div class="ad-alert"><b>Stok menipis:</b> <?= e(implode(', ', array_map(fn($x) => $x['nama'] . ' (' . (int)$x['stok'] . ')', array_slice($tipis, 0, 4)))) ?><?= count($tipis) > 4 ? ' +' . (count($tipis) - 4) . ' lainnya' : '' ?> &middot; <a href="stok.php">Kelola stok &rarr;</a></div><?php endif; ?>
 <div class="ad-stat">
   <div class="ad-st c"><small>Pesanan Baru</small><b><?= $baru ?></b><em>belum diproses</em></div>
   <div class="ad-st k"><small>Menunggu Cek Bayar</small><b><?= $verif ?></b><em>bukti bayar belum dicek</em></div>
@@ -73,7 +79,7 @@ include '../includes/admin_header.php';
   <div class="ad-card">
     <h2>Penjualan 7 Hari Terakhir</h2>
     <p class="ad-sub">Tiap batang = uang masuk per hari. Total: <b><?= rupiah($total7) ?></b></p>
-    <?= grafik_batang($grafik, 640, 175) ?>
+    <?= grafik_batang($grafik, 640, 150) ?>
   </div>
   <div class="ad-card">
     <h2>Posisi Pesanan</h2>

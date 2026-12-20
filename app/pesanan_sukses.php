@@ -15,6 +15,18 @@ $u = $_SESSION['user'];
 $kUser = pilih_kolom($koneksi, 'pesanan', ['user_id','pelanggan_id','id_user','customer_id']);
 if ($kUser && ($u['role'] ?? '') !== 'admin' && (int)$p[$kUser] !== (int)$u['id']) { header('Location: index.php'); exit; }
 
+// upload bukti pembayaran (transfer / QRIS)
+$notif = ''; $notif_err = false;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'bukti') {
+    $f2 = slug_gambar_upload('bukti', 'bukti');
+    if ($f2 && $p['status_bayar'] !== 'Lunas') {
+        $s = $koneksi->prepare("UPDATE pesanan SET bukti_bayar=? WHERE id=?");
+        $s->bind_param('si', $f2, $p['id']); $s->execute();
+        $p['bukti_bayar'] = $f2; $notif = 'Bukti pembayaran terkirim. Admin akan segera memverifikasi.';
+    } else { $notif = 'Gagal mengunggah. Gunakan gambar JPG/PNG/WEBP maksimal 2 MB.'; $notif_err = true; }
+}
+$flashSukses = $_SESSION['flash'] ?? null; if ($flashSukses) unset($_SESSION['flash']);
+
 // item pesanan
 $items = []; $jumlahItem = 0;
 $fk = pilih_kolom($koneksi, 'pesanan_detail', ['pesanan_id','id_pesanan']);
@@ -34,7 +46,9 @@ if ($fk) {
 }
 $ongkir = (int)f($p, ['ongkir'], 0);
 $total = (int)f($p, ['total','total_harga','grand_total','total_bayar'], array_sum(array_column($items, 'sub')) + $ongkir);
-$subtotal = (int)f($p, ['subtotal'], $total - $ongkir);
+$diskonPoin = (int)f($p, ['diskon_poin'], 0);
+$subtotal = (int)f($p, ['subtotal'], $total - $ongkir + $diskonPoin);
+$lunas = ($p['status_bayar'] ?? '') === 'Lunas';
 
 $metode = mb_strtolower(trim((string)f($p, ['metode_bayar','metode'], 'transfer')));
 $jenis = strpos($metode, 'cod') !== false ? 'cod' : (strpos($metode, 'qris') !== false ? 'qris' : 'transfer');
@@ -64,6 +78,9 @@ include 'includes/header.php';
 ?>
 <div class="gd-wrap gd-struk"><div class="gd-kotak">
   <h1>Pesanan berhasil dibuat!</h1>
+  <?php if ($flashSukses): ?><div class="gd-flash"><?= e(is_array($flashSukses) ? ($flashSukses['pesan'] ?? '') : $flashSukses) ?></div><?php endif; ?>
+  <?php if ($notif): ?><div class="gd-flash <?= $notif_err ? 'err' : '' ?>"><?= e($notif) ?></div><?php endif; ?>
+  <div style="margin:6px 0"><span class="gd-lencana <?= $lunas ? 'hijau' : 'kuning' ?>">Pembayaran: <?= e($p['status_bayar'] ?? '-') ?></span></div>
   <div style="color:var(--gd-abu)">Simpan kode pesananmu</div>
   <div class="gd-kodebox"><?= e($kode) ?></div>
 
@@ -72,6 +89,7 @@ include 'includes/header.php';
   <?php endforeach; ?>
   <div class="gd-rinci"><span>Subtotal</span><span><?= rupiah($subtotal) ?></span></div>
   <?php if ($ongkir): ?><div class="gd-rinci"><span>Ongkir</span><span><?= rupiah($ongkir) ?></span></div><?php endif; ?>
+  <?php if ($diskonPoin): ?><div class="gd-rinci"><span>Potongan poin (<?= (int)$p['poin_pakai'] ?> poin)</span><span>-<?= rupiah($diskonPoin) ?></span></div><?php endif; ?>
   <div class="gd-total"><span>Total</span><span><?= rupiah($total) ?></span></div>
 
   <?php if ($jenis === 'transfer'): ?>
@@ -109,6 +127,15 @@ include 'includes/header.php';
     <div class="gd-info cod"><h3>Bayar di Tempat (COD)</h3>
       <p>Siapkan uang pas <b><?= rupiah($total) ?></b> saat pesanan tiba atau saat diambil.</p>
       <p>Tekan tombol WhatsApp di bawah agar pesananmu segera kami proses.</p></div>
+  <?php endif; ?>
+
+  <?php if ($jenis !== 'cod' && !$lunas && $p['status'] !== 'Batal'): ?>
+    <div class="gd-bukti">
+      <a class="gd-btn" href="bayar.php?kode=<?= urlencode($kode) ?>">Bayar Online Sekarang (simulasi)</a>
+      <p style="margin:10px 0 6px;font-size:13px;color:var(--gd-abu)">Atau unggah bukti transfer / QRIS untuk diverifikasi admin:</p>
+      <?php if (!empty($p['bukti_bayar'])): ?><p style="font-size:13px">Bukti terunggah: <a target="_blank" href="<?= e(aset('assets/img/' . $p['bukti_bayar'])) ?>">lihat</a>. Menunggu verifikasi admin.</p><?php endif; ?>
+      <form method="post" enctype="multipart/form-data"><input type="hidden" name="aksi" value="bukti"><input type="file" name="bukti" accept="image/*" required><button class="gd-btn garis kecil">Unggah Bukti</button></form>
+    </div>
   <?php endif; ?>
 
   <div class="gd-kirim"><b>Dikirim ke:</b> <?= e($nama) ?><?= $telp ? ', ' . e($telp) : '' ?><?= $lokasi ? '<br>' . e($lokasi) : '' ?><br><b>Pengambilan:</b> <?= e($ambil) ?> &middot; Estimasi <?= (int)ESTIMASI_MENIT ?> menit</div>

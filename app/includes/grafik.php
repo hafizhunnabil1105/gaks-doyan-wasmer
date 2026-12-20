@@ -38,8 +38,8 @@ function grafik_skala(int $maks): int {
 }
 
 // Grafik batang SVG. $data = [['label'=>'Sen','nilai'=>12000,'ini'=>false], ...]
-function grafik_batang(array $data): string {
-    $W = 640; $H = 250; $kiri = 46; $bawah = 30; $atas = 22; $kanan = 10;
+function grafik_batang(array $data, int $W = 640, int $H = 250): string {
+    $kiri = 46; $bawah = 30; $atas = 22; $kanan = 10;
     $maks = grafik_skala(max(array_merge([0], array_column($data, 'nilai'))));
     $tinggi = $H - $atas - $bawah;
     $n = max(1, count($data));

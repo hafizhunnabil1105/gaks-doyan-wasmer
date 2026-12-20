@@ -45,10 +45,13 @@ include '../includes/admin_header.php'; ?>
     <p class="ad-sub"><span class="ad-badge <?= $kls ?>"><?= e($status) ?></span> &nbsp; Pembayaran: <b><?= e($bayar) ?></b> &middot; <?= e(f($p, ['metode_bayar','metode'], '-')) ?></p>
     <div class="ad-scroll"><table class="ad-tabel"><tr><th>Menu</th><th>Jumlah</th><th>Subtotal</th></tr>
       <?php foreach ($items as $i): ?><tr><td><b><?= e($i['nama']) ?></b><?= $i['ket'] ? '<br><small>' . e($i['ket']) . '</small>' : '' ?></td><td><?= $i['qty'] ?></td><td><?= rupiah($i['sub']) ?></td></tr><?php endforeach; ?>
-      <?php if ($ongkir): ?><tr><td>Ongkir</td><td></td><td><?= rupiah($ongkir) ?></td></tr><?php endif; ?>
+      <?php if ($ongkir): ?><tr><td>Ongkir<?= !empty($p['zona']) ? ' <small>(' . e($p['zona']) . ')</small>' : '' ?></td><td></td><td><?= rupiah($ongkir) ?></td></tr><?php endif; ?>
+      <?php if ((int)($p['diskon_poin'] ?? 0) > 0): ?><tr><td>Potongan poin (<?= (int)$p['poin_pakai'] ?> poin)</td><td></td><td>-<?= rupiah($p['diskon_poin']) ?></td></tr><?php endif; ?>
       <tr><td><b>Total</b></td><td></td><td><b><?= rupiah($total) ?></b></td></tr></table></div>
     <p style="margin-top:14px"><b>Pelanggan:</b> <?= e($nama) ?> <?= $telp ? '(' . e($telp) . ')' : '' ?><br>
        <b>Pengambilan:</b> <?= e(f($p, ['metode_ambil'], '-')) ?><br><b>Lokasi:</b> <?= e(f($p, ['lokasi','alamat','alamat_kirim'], '-')) ?>
+       <?php if (!empty($p['bukti_bayar'])): ?><br><b>Bukti bayar:</b> <a target="_blank" href="<?= e(aset('assets/img/' . $p['bukti_bayar'])) ?>">lihat bukti</a><?php endif; ?>
+       <?php if (!empty($p['dibayar_at'])): ?><br><b>Dibayar:</b> <?= e(date('d M Y H:i', strtotime($p['dibayar_at']))) ?><?php endif; ?>
        <?php if ($status === 'Batal'): ?><br><b>Alasan batal:</b> <?= e($p['alasan_batal'] ?? '-') ?><?php endif; ?></p>
   </div>
   <div class="ad-card">

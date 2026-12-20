@@ -7,12 +7,11 @@
     </div>
     <div>
       <h4>Jelajahi</h4>
-      <a href="menu.php">Menu</a><a href="promo.php">Promo</a><a href="lacak.php">Lacak Pesanan</a><a href="pesanan_saya.php">Pesanan Saya</a>
+      <a href="menu.php">Menu</a><a href="promo.php">Promo</a><a href="lacak.php">Lacak Pesanan</a><a href="pesanan_saya.php">Pesanan Saya</a><a href="wishlist.php">Wishlist</a><a href="poin.php">Poin Saya</a><a href="blog.php">Blog</a>
     </div>
     <div>
       <h4>Bantuan</h4>
-      <a href="halaman.php?p=tentang">Tentang Kami</a><a href="halaman.php?p=carapesan">Cara Pesan</a><a href="halaman.php?p=testimoni">Testimoni</a><a href="halaman.php?p=faq">FAQ</a><a href="halaman.php?p=kontak">Kontak</a>
-            <!-- <a href="halaman.php?p=syarat">Syarat &amp; Ketentuan</a><a href="halaman.php?p=privasi">Kebijakan Privasi</a> -->
+      <a href="halaman.php?p=tentang">Tentang Kami</a><a href="halaman.php?p=carapesan">Cara Pesan</a><a href="halaman.php?p=testimoni">Testimoni</a><a href="halaman.php?p=faq">FAQ</a><a href="halaman.php?p=kontak">Kontak</a><a href="retur.php">Retur &amp; Penukaran</a><a href="halaman.php?p=syarat">Syarat &amp; Ketentuan</a><a href="halaman.php?p=privasi">Kebijakan Privasi</a>
     </div>
     <div>
       <h4>Hubungi Kami</h4>

@@ -4,7 +4,7 @@ foreach ([
     'BASE_URL' => '/gaks-doyan', 'NAMA_BRAND' => "Ga'ks Doyan",
     'TOKO_WA' => '6281234567890', 'TOKO_TELP' => '0812-3456-7890', 'TOKO_ALAMAT' => 'Jl. Sukatani No. 80, Kota Depok',
     'TOKO_IG' => '@gaksdoyan.id', 'JAM_BUKA' => '09:00', 'JAM_TUTUP' => '21:00',
-    'ONGKIR_ANTAR' => 1000, 'ESTIMASI_MENIT' => 18, 'BANK_INFO' => 'BCA 1234567890 a.n. Ga\'ks Doyan',
+    'ONGKIR_ANTAR' => 500, 'ESTIMASI_MENIT' => 18, 'BANK_INFO' => 'BCA 1234567890 a.n. Ga\'ks Doyan',
 ] as $_k => $_v) if (!defined($_k)) define($_k, $_v);
 
 if (!function_exists('e')) { function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); } }
@@ -115,3 +115,6 @@ if (!function_exists('pastikan_tabel')) {
     }
 }
 if (isset($koneksi) && $koneksi instanceof mysqli) pastikan_tabel($koneksi);
+
+// Fitur tambahan (blog, wishlist, retur, poin, stok, kas, gateway)
+require_once __DIR__ . '/fitur.php';
